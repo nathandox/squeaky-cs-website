@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aviation Detailing | Squeaky C's Mobile Detailing</title>
+<meta name="description" content="Careful, aircraft-safe cleaning and polishing for private planes. Mobile aviation detailing across North Carolina.">
+<link rel="icon" href="brand_assets/logo.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          navy: {
+            DEFAULT: '#0A2647',
+            deep: '#061A33',
+            panel: '#0E2F57',
+            panel2: '#123663',
+          },
+          cream: {
+            DEFAULT: '#F6F1E7',
+            soft: '#ECE1CB',
+          },
+          baby: {
+            DEFAULT: '#8FCFFF',
+            soft: '#D9EEFF',
+            deep: '#2E7DC9',
+            ink: '#123663',
+          },
+        },
+        fontFamily: {
+          display: ['Sora', 'sans-serif'],
+          body: ['Manrope', 'sans-serif'],
+        },
+        boxShadow: {
+          'glow-baby': '0 0 0 1px rgba(143,207,255,0.2), 0 8px 24px -8px rgba(143,207,255,0.45), 0 24px 60px -20px rgba(46,125,201,0.55)',
+          'glow-deep': '0 8px 24px -6px rgba(46,125,201,0.45), 0 30px 70px -24px rgba(46,125,201,0.5)',
+          card: '0 1px 0 0 rgba(255,255,255,0.04) inset, 0 20px 40px -24px rgba(6,26,51,0.6)',
+          'card-hover': '0 1px 0 0 rgba(143,207,255,0.1) inset, 0 30px 60px -20px rgba(46,125,201,0.4)',
+          'card-light': '0 1px 0 0 rgba(255,255,255,0.6) inset, 0 20px 45px -28px rgba(10,38,71,0.35)',
+          'card-light-hover': '0 1px 0 0 rgba(255,255,255,0.7) inset, 0 30px 60px -20px rgba(46,125,201,0.3)',
+        },
+      },
+    },
+  };
+</script>
+
+<style>
+  html { scroll-behavior: smooth; }
+  body { background-color: #061A33; }
+
+  .font-display { letter-spacing: -0.03em; }
+
+  .grain {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+    opacity: 0.03;
+    mix-blend-mode: overlay;
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.7s cubic-bezier(0.16,1,0.3,1), transform 0.7s cubic-bezier(0.16,1,0.3,1);
+  }
+  .reveal.in {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .spring {
+    transition: transform 0.45s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.35s cubic-bezier(0.16,1,0.3,1), background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+  }
+
+  ::selection { background: #8FCFFF; color: #061A33; }
+
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+
+  .marquee-mask {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  }
+  .marquee-track { animation: marquee 32s linear infinite; }
+  .marquee-mask:hover .marquee-track { animation-play-state: paused; }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track { animation: none; }
+  }
+
+  /* before/after compare slider */
+  .ba-slider {
+    --ba-handle-color: #2E7DC9;
+    --ba-divider-color: #F6F1E7;
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    user-select: none;
+    touch-action: pan-y;
+    cursor: ew-resize;
+    background: #0A2647;
+  }
+  .ba-slider .ba-after,
+  .ba-slider .ba-before {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+  .ba-slider .ba-before { clip-path: inset(0 50% 0 0); }
+  .ba-slider .ba-divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    background: var(--ba-divider-color);
+    z-index: 3;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+  .ba-slider .ba-handle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 46px;
+    height: 46px;
+    border-radius: 999px;
+    background: var(--ba-handle-color);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    border: 2px solid #fff;
+    box-shadow: 0 10px 24px rgba(6,26,51,0.4);
+  }
+  .ba-slider .ba-range {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    z-index: 5;
+    margin: 0;
+    cursor: ew-resize;
+  }
+  @media (max-width: 768px) {
+    .ba-slider .ba-handle { width: 40px; height: 40px; }
+  }
+
+  /* faq accordion */
+  .faq-panel {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s cubic-bezier(0.16,1,0.3,1);
+  }
+  .faq-item.open .faq-panel { max-height: 320px; }
+  .faq-item.open .faq-icon { transform: rotate(45deg); }
+  .faq-icon { transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1); }
+
+  @keyframes floaty {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+  .floaty { animation: floaty 4.5s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) {
+    .floaty { animation: none; }
+  }
+</style>
+</head>
+
+<body class="font-body text-cream antialiased overflow-x-hidden">
+
+<svg class="grain" width="100%" height="100%">
+  <filter id="noiseFilter">
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/>
+    <feColorMatrix type="saturate" values="0"/>
+  </filter>
+  <rect width="100%" height="100%" filter="url(#noiseFilter)"/>
+</svg>
+
+<!-- ============ TOP UTILITY BAR ============ -->
+<div class="hidden md:block bg-navy-deep border-b border-baby/10">
+  <div class="max-w-7xl mx-auto px-6 lg:px-8 h-10 flex items-center justify-between text-xs text-cream/50">
+    <div class="flex items-center gap-6">
+      <a href="tel:+18889196157" class="flex items-center gap-1.5 hover:text-baby transition-colors duration-300">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h1.5a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106a1.125 1.125 0 00-1.173.417l-.97 1.293a1.125 1.125 0 01-1.21.38 12.035 12.035 0 01-7.143-7.143 1.125 1.125 0 01.38-1.21l1.293-.97a1.125 1.125 0 00.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"/></svg>
+        (888) 919-6157
+      </a>
+      <a href="mailto:squeakycsmobiledetailing@gmail.com" class="flex items-center gap-1.5 hover:text-baby transition-colors duration-300">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"/></svg>
+        squeakycsmobiledetailing@gmail.com
+      </a>
+    </div>
+    <div class="flex items-center gap-4">
+      <span class="text-cream/30">Auto &middot; RV &middot; Aviation Detailing across North Carolina</span>
+      <div class="flex items-center gap-3">
+        <a href="https://www.instagram.com/squeakycsmobiledetailing" target="_blank" rel="noopener" aria-label="Instagram" class="hover:text-baby transition-colors duration-300">
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0 2.163c-3.148 0-3.5.012-4.735.068-2.11.096-3.099 1.103-3.195 3.195-.056 1.234-.067 1.586-.067 4.734 0 3.149.012 3.501.067 4.735.096 2.09 1.083 3.099 3.195 3.195 1.234.056 1.586.068 4.735.068 3.149 0 3.501-.012 4.735-.068 2.108-.096 3.1-1.107 3.195-3.195.056-1.234.068-1.586.068-4.735 0-3.148-.012-3.5-.068-4.734-.095-2.092-1.086-3.1-3.195-3.195-1.234-.056-1.586-.068-4.735-.068zm0 3.678a4.994 4.994 0 110 9.988 4.994 4.994 0 010-9.988zm0 8.238a3.244 3.244 0 100-6.488 3.244 3.244 0 000 6.488zm6.406-8.437a1.166 1.166 0 11-2.332 0 1.166 1.166 0 012.332 0z"/></svg>
+        </a>
+        <a href="https://www.tiktok.com/@squeakycautodetailing" target="_blank" rel="noopener" aria-label="TikTok" class="hover:text-baby transition-colors duration-300">
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M16.6 5.82c-1-.87-1.6-2.14-1.6-3.53h-3.14v13.4c0 1.6-1.3 2.9-2.9 2.9s-2.9-1.3-2.9-2.9c0-1.6 1.3-2.9 2.9-2.9.3 0 .58.05.85.13V9.7a6.09 6.09 0 00-.85-.06 6.06 6.06 0 000 12.12 6.06 6.06 0 006.06-6.06V9.05a9.03 9.03 0 005.28 1.7V7.6c-1.4 0-2.7-.45-3.7-1.78z"/></svg>
+        </a>
+        <a href="https://www.facebook.com/profile.php?id=61591791875574" target="_blank" rel="noopener" aria-label="Facebook" class="hover:text-baby transition-colors duration-300">
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.324-.593 1.324-1.324v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg>
+        </a>
+        <a href="https://www.linkedin.com/company/squeaky-c-s-mobile-detailing-llc/" target="_blank" rel="noopener" aria-label="LinkedIn" class="hover:text-baby transition-colors duration-300">
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ NAV ============ -->
+<header id="nav" class="sticky top-0 z-50 bg-navy/85 backdrop-blur-lg border-b border-baby/10">
+  <div class="max-w-7xl mx-auto px-6 lg:px-8 h-20 flex items-center justify-between">
+    <a href="index.html" class="flex items-center gap-3 group">
+      <img src="brand_assets/logo.png" alt="Squeaky C's Mobile Detailing logo" class="h-14 w-auto drop-shadow-[0_4px_16px_rgba(143,207,255,0.35)] transition-transform duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] group-hover:scale-105">
+      <span class="hidden sm:block font-display text-lg font-bold tracking-tight text-cream">Squeaky C's</span>
+    </a>
+
+    <nav class="hidden lg:flex items-center gap-8 text-sm font-medium text-cream/70">
+      <div class="relative" data-nav-dropdown>
+        <button type="button" class="nav-dropdown-toggle flex items-center gap-1.5 hover:text-cream transition-colors duration-300" aria-haspopup="true" aria-expanded="false">
+          Services
+          <svg class="nav-dropdown-chevron w-3.5 h-3.5 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+        </button>
+        <div class="nav-dropdown-panel hidden absolute left-0 top-full mt-3 w-64 rounded-2xl border border-baby/10 bg-navy-panel shadow-card p-2">
+        <a href="ceramic-coating.html" class="block rounded-xl px-4 py-2.5 text-sm text-cream/70 hover:bg-baby/10 hover:text-cream transition-colors duration-200">Ceramic Coating</a>
+        <a href="paint-correction.html" class="block rounded-xl px-4 py-2.5 text-sm text-cream/70 hover:bg-baby/10 hover:text-cream transition-colors duration-200">Paint Correction</a>
+        <a href="auto-detailing.html" class="block rounded-xl px-4 py-2.5 text-sm text-cream/70 hover:bg-baby/10 hover:text-cream transition-colors duration-200">Auto Detailing</a>
+        <a href="aviation-detailing.html" class="block rounded-xl px-4 py-2.5 text-sm text-cream/70 hover:bg-baby/10 hover:text-cream transition-colors duration-200">Aviation Detailing</a>
+        </div>
+      </div>
+      <a href="index.html#about" class="hover:text-cream transition-colors duration-300">About</a>
+      <a href="index.html#service-area" class="hover:text-cream transition-colors duration-300">Service Areas</a>
+      <a href="index.html#faq" class="hover:text-cream transition-colors duration-300">FAQ</a>
+      <a href="contact.html" class="hover:text-cream transition-colors duration-300">Contact</a>
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <a href="https://app.urable.com/virtual-shop/FlKxqnU07KmtooaM1I67" target="_blank" rel="noopener" class="spring hidden sm:inline-flex items-center gap-2 rounded-full bg-baby-deep px-5 py-2.5 text-sm font-semibold text-white shadow-glow-deep hover:-translate-y-0.5 hover:shadow-glow-baby focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-baby active:translate-y-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h1.5a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106a1.125 1.125 0 00-1.173.417l-.97 1.293a1.125 1.125 0 01-1.21.38 12.035 12.035 0 01-7.143-7.143 1.125 1.125 0 01.38-1.21l1.293-.97a1.125 1.125 0 00.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"/></svg>
+        Book Now
+      </a>
+      <button id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu" class="spring lg:hidden flex h-11 w-11 items-center justify-center rounded-full border border-cream/15 text-cream hover:border-baby/40 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-baby active:translate-y-0">
+        <svg id="menuIconOpen" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5"/></svg>
+        <svg id="menuIconClose" class="hidden w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobileMenu" class="hidden lg:hidden border-t border-baby/10 bg-navy/95 backdrop-blur-lg">
+    <nav class="max-w-7xl mx-auto px-6 py-6 flex flex-col gap-1 text-base font-medium text-cream/80">
+      <div data-mobile-dropdown>
+        <button type="button" class="mobile-dropdown-toggle w-full flex items-center justify-between rounded-lg px-3 py-3 hover:bg-cream/5 hover:text-cream transition-colors duration-300">
+          <span>Services</span>
+          <svg class="mobile-dropdown-chevron w-4 h-4 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+        </button>
+        <div class="mobile-dropdown-panel hidden ml-3 mt-1 mb-2 flex flex-col gap-1 border-l border-cream/10 pl-3">
+          <a href="ceramic-coating.html" class="mobile-nav-link rounded-lg px-3 py-2.5 text-sm hover:bg-cream/5 hover:text-cream transition-colors duration-300">Ceramic Coating</a>
+          <a href="paint-correction.html" class="mobile-nav-link rounded-lg px-3 py-2.5 text-sm hover:bg-cream/5 hover:text-cream transition-colors duration-300">Paint Correction</a>
+          <a href="auto-detailing.html" class="mobile-nav-link rounded-lg px-3 py-2.5 text-sm hover:bg-cream/5 hover:text-cream transition-colors duration-300">Auto Detailing</a>
+          <a href="aviation-detailing.html" class="mobile-nav-link rounded-lg px-3 py-2.5 text-sm hover:bg-cream/5 hover:text-cream transition-colors duration-300">Aviation Detailing</a>
+        </div>
+      </div>
+      <a href="index.html#about" class="mobile-nav-link rounded-lg px-3 py-3 hover:bg-cream/5 hover:text-cream transition-colors duration-300">About</a>
+      <a href="index.html#service-area" class="mobile-nav-link rounded-lg px-3 py-3 hover:bg-cream/5 hover:text-cream transition-colors duration-300">Service Areas</a>
+      <a href="index.html#faq" class="mobile-nav-link rounded-lg px-3 py-3 hover:bg-cream/5 hover:text-cream transition-colors duration-300">FAQ</a>
+      <a href="contact.html" class="mobile-nav-link rounded-lg px-3 py-3 hover:bg-cream/5 hover:text-cream transition-colors duration-300">Contact</a>
+      <a href="https://app.urable.com/virtual-shop/FlKxqnU07KmtooaM1I67" class="mt-3 inline-flex items-center justify-center gap-2 rounded-full bg-baby-deep px-5 py-3 text-sm font-semibold text-white" target="_blank" rel="noopener">Book Now</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ============ SERVICE HERO ============ -->
+<section class="relative isolate overflow-hidden bg-navy">
+  <div class="absolute inset-0 -z-20">
+    <img src="brand_assets/service-aviation-detailing.jpg" alt="Private turboprop aircraft ready for aviation detailing" class="h-full w-full object-cover">
+  </div>
+  <div class="absolute inset-0 -z-10 bg-navy/70"></div>
+  <div class="absolute inset-0 -z-10 bg-gradient-to-t from-navy via-navy/30 to-navy/60"></div>
+
+  <div class="max-w-5xl mx-auto px-6 lg:px-8 py-20 lg:py-28">
+    <a href="index.html#services" class="reveal inline-flex items-center gap-1.5 text-sm font-semibold text-baby hover:text-baby-soft transition-colors duration-300">&larr; Back to Services</a>
+    <div class="reveal mt-6">
+      <span class="text-xs font-semibold uppercase tracking-widest text-baby">Protection and Care</span>
+      <h1 class="font-display mt-3 text-4xl sm:text-6xl font-semibold leading-[1.04] text-cream max-w-2xl">Aviation Detailing</h1>
+      <p class="mt-5 text-lg leading-[1.7] text-cream/70 max-w-xl">Careful, aircraft-safe cleaning and polishing for private planes on your schedule.</p>
+      <div class="mt-8 flex flex-wrap gap-4">
+        <a href="https://app.urable.com/form/FlKxqnU07KmtooaM1I67/kAs05qfsFoVqxwF7ZP2v" target="_blank" rel="noopener" class="spring inline-flex items-center gap-2 rounded-full bg-baby-deep px-7 py-3.5 text-sm font-semibold text-white shadow-glow-deep hover:-translate-y-1 hover:shadow-glow-baby">
+          Get Instant Quote
+        </a>
+        <a href="https://app.urable.com/virtual-shop/FlKxqnU07KmtooaM1I67" class="spring inline-flex items-center gap-2 rounded-full border border-cream/30 bg-navy/30 backdrop-blur-sm px-7 py-3.5 text-sm font-semibold text-cream hover:-translate-y-1 hover:border-baby/40 hover:bg-navy/50" target="_blank" rel="noopener">
+          Book Now
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WHAT'S INCLUDED ============ -->
+<section class="relative py-20 lg:py-24 bg-cream">
+  <div class="max-w-5xl mx-auto px-6 lg:px-8">
+    <div class="reveal max-w-2xl">
+      <span class="text-xs font-semibold uppercase tracking-widest text-baby-deep">What's Included</span>
+      <h2 class="font-display mt-3 text-3xl sm:text-4xl font-semibold leading-[1.1] text-navy">Everything covered in this service</h2>
+    </div>
+
+    <div class="mt-10 grid sm:grid-cols-2 gap-x-10 gap-y-5">
+        <div class="reveal flex items-start gap-3">
+          <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-baby-deep text-white mt-0.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+          </span>
+          <span class="text-navy/70 leading-[1.7]">Exterior wash with aircraft-safe products</span>
+        </div>
+        <div class="reveal flex items-start gap-3">
+          <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-baby-deep text-white mt-0.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+          </span>
+          <span class="text-navy/70 leading-[1.7]">Cabin interior cleaning and detailing</span>
+        </div>
+        <div class="reveal flex items-start gap-3">
+          <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-baby-deep text-white mt-0.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+          </span>
+          <span class="text-navy/70 leading-[1.7]">Windshield and window polishing</span>
+        </div>
+        <div class="reveal flex items-start gap-3">
+          <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-baby-deep text-white mt-0.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+          </span>
+          <span class="text-navy/70 leading-[1.7]">Belly and landing gear cleaning</span>
+        </div>
+        <div class="reveal flex items-start gap-3">
+          <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-baby-deep text-white mt-0.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+          </span>
+          <span class="text-navy/70 leading-[1.7]">Metal and paint polishing</span>
+        </div>
+        <div class="reveal flex items-start gap-3">
+          <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-baby-deep text-white mt-0.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+          </span>
+          <span class="text-navy/70 leading-[1.7]">Flexible scheduling around your flight plans</span>
+        </div>
+    </div>
+
+    <div class="reveal mt-14 rounded-3xl border border-navy/8 bg-white p-8 sm:p-10 shadow-card-light">
+      <h3 class="font-display text-2xl font-semibold text-navy">Why Squeaky C's</h3>
+      <p class="mt-3 text-lg leading-[1.7] text-navy/60">We use aircraft-safe products and techniques on every job, and we work around your schedule — at the hangar or on the tarmac.</p>
+    </div>
+
+    <div class="reveal mt-8 rounded-3xl border border-baby/25 bg-baby/5 p-8 sm:p-10 text-center">
+      <span class="text-xs font-semibold uppercase tracking-widest text-baby-deep">Pricing</span>
+      <p class="mt-3 font-display text-3xl sm:text-4xl font-semibold text-navy">Pricing Available Upon Quote</p>
+      <p class="mt-2 text-navy/50">Every aircraft is different — reach out and we'll build a custom quote for you.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ CTA BANNER ============ -->
+<section class="relative py-20 border-t border-baby/10 overflow-hidden bg-navy">
+  <div class="absolute -bottom-32 left-1/2 -translate-x-1/2 -z-10 h-96 w-[42rem] rounded-full bg-baby/20 blur-[110px]"></div>
+
+  <div class="reveal max-w-3xl mx-auto px-6 text-center">
+    <h2 class="font-display text-4xl sm:text-5xl font-semibold leading-[1.08] text-cream">Ready for a spotless ride?</h2>
+    <p class="mt-5 text-lg leading-[1.7] text-cream/60">Reach out today and let's get your vehicle looking — and feeling — brand new.</p>
+    <div class="mt-9 flex flex-wrap items-center justify-center gap-4">
+      <a href="https://app.urable.com/virtual-shop/FlKxqnU07KmtooaM1I67" class="spring inline-flex items-center gap-2 rounded-full bg-baby-deep px-7 py-3.5 text-sm font-semibold text-white shadow-glow-deep hover:-translate-y-1 hover:shadow-glow-baby focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-baby active:translate-y-0" target="_blank" rel="noopener">
+        Book Now
+      </a>
+      <a href="contact.html" class="spring inline-flex items-center gap-2 rounded-full border border-cream/15 bg-cream/[0.03] px-7 py-3.5 text-sm font-semibold text-cream hover:-translate-y-1 hover:border-baby/40 hover:bg-cream/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-baby active:translate-y-0">
+        Contact Us
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer id="contact" class="relative border-t border-baby/10 bg-navy-deep">
+  <div class="max-w-7xl mx-auto px-6 lg:px-8 py-16 grid md:grid-cols-[1.4fr_1fr_1fr] gap-12">
+    <div>
+      <img src="brand_assets/logo.png" alt="Squeaky C's Mobile Detailing" class="h-16 w-auto">
+      <p class="mt-5 max-w-sm text-cream/50 leading-[1.7]">Luxury-grade mobile detailing for autos, RVs, and aircraft — we come to you, wherever you are across North Carolina.</p>
+      <div class="mt-6 flex items-center gap-4">
+        <a href="https://www.instagram.com/squeakycsmobiledetailing" target="_blank" rel="noopener" aria-label="Instagram" class="spring flex h-10 w-10 items-center justify-center rounded-full border border-cream/10 text-cream/60 hover:text-baby hover:border-baby/40 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-baby">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0 2.163c-3.148 0-3.5.012-4.735.068-2.11.096-3.099 1.103-3.195 3.195-.056 1.234-.067 1.586-.067 4.734 0 3.149.012 3.501.067 4.735.096 2.09 1.083 3.099 3.195 3.195 1.234.056 1.586.068 4.735.068 3.149 0 3.501-.012 4.735-.068 2.108-.096 3.1-1.107 3.195-3.195.056-1.234.068-1.586.068-4.735 0-3.148-.012-3.5-.068-4.734-.095-2.092-1.086-3.1-3.195-3.195-1.234-.056-1.586-.068-4.735-.068zm0 3.678a4.994 4.994 0 110 9.988 4.994 4.994 0 010-9.988zm0 8.238a3.244 3.244 0 100-6.488 3.244 3.244 0 000 6.488zm6.406-8.437a1.166 1.166 0 11-2.332 0 1.166 1.166 0 012.332 0z"/></svg>
+        </a>
+        <a href="https://www.tiktok.com/@squeakycautodetailing" target="_blank" rel="noopener" aria-label="TikTok" class="spring flex h-10 w-10 items-center justify-center rounded-full border border-cream/10 text-cream/60 hover:text-baby hover:border-baby/40 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-baby">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M16.6 5.82c-1-.87-1.6-2.14-1.6-3.53h-3.14v13.4c0 1.6-1.3 2.9-2.9 2.9s-2.9-1.3-2.9-2.9c0-1.6 1.3-2.9 2.9-2.9.3 0 .58.05.85.13V9.7a6.09 6.09 0 00-.85-.06 6.06 6.06 0 000 12.12 6.06 6.06 0 006.06-6.06V9.05a9.03 9.03 0 005.28 1.7V7.6c-1.4 0-2.7-.45-3.7-1.78z"/></svg>
+        </a>
+        <a href="https://www.facebook.com/profile.php?id=61591791875574" target="_blank" rel="noopener" aria-label="Facebook" class="spring flex h-10 w-10 items-center justify-center rounded-full border border-cream/10 text-cream/60 hover:text-baby hover:border-baby/40 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-baby">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.324-.593 1.324-1.324v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg>
+        </a>
+        <a href="https://www.linkedin.com/company/squeaky-c-s-mobile-detailing-llc/" target="_blank" rel="noopener" aria-label="LinkedIn" class="spring flex h-10 w-10 items-center justify-center rounded-full border border-cream/10 text-cream/60 hover:text-baby hover:border-baby/40 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-baby">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <div>
+      <h4 class="font-display text-sm font-semibold uppercase tracking-widest text-cream/40">Quick Links</h4>
+      <ul class="mt-5 space-y-3 text-cream/60">
+        <li><a href="index.html#services" class="hover:text-baby transition-colors duration-300">Services</a></li>
+        <li><a href="index.html#about" class="hover:text-baby transition-colors duration-300">About</a></li>
+        <li><a href="index.html#service-area" class="hover:text-baby transition-colors duration-300">Service Areas</a></li>
+        <li><a href="index.html#faq" class="hover:text-baby transition-colors duration-300">FAQ</a></li>
+        <li><a href="contact.html" class="hover:text-baby transition-colors duration-300">Contact</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h4 class="font-display text-sm font-semibold uppercase tracking-widest text-cream/40">Contact</h4>
+      <ul class="mt-5 space-y-3 text-cream/60">
+        <li><a href="tel:+18889196157" class="hover:text-baby transition-colors duration-300">(888) 919-6157</a></li>
+        <li><a href="mailto:squeakycsmobiledetailing@gmail.com" class="hover:text-baby transition-colors duration-300 break-all">squeakycsmobiledetailing@gmail.com</a></li>
+        <li class="text-cream/40">Serving clients across North Carolina</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="border-t border-baby/10">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-cream/35">
+      <p>&copy; 2026 Squeaky C's Mobile Detailing. All rights reserved.</p>
+      <p>Luxury mobile detailing across North Carolina</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0, rootMargin: '600px 0px 600px 0px' });
+
+  document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+  const menuToggle = document.getElementById('menuToggle');
+  const mobileMenu = document.getElementById('mobileMenu');
+  const menuIconOpen = document.getElementById('menuIconOpen');
+  const menuIconClose = document.getElementById('menuIconClose');
+
+  function closeMenu() {
+    mobileMenu.classList.add('hidden');
+    menuIconOpen.classList.remove('hidden');
+    menuIconClose.classList.add('hidden');
+    menuToggle.setAttribute('aria-expanded', 'false');
+  }
+
+  function toggleMenu() {
+    const isOpen = !mobileMenu.classList.contains('hidden');
+    if (isOpen) {
+      closeMenu();
+    } else {
+      mobileMenu.classList.remove('hidden');
+      menuIconOpen.classList.add('hidden');
+      menuIconClose.classList.remove('hidden');
+      menuToggle.setAttribute('aria-expanded', 'true');
+    }
+  }
+
+  menuToggle.addEventListener('click', toggleMenu);
+  document.querySelectorAll('.mobile-nav-link').forEach((link) => link.addEventListener('click', closeMenu));
+
+  // services nav dropdown (desktop)
+  document.querySelectorAll('[data-nav-dropdown]').forEach((dropdown) => {
+    const toggle = dropdown.querySelector('.nav-dropdown-toggle');
+    const panel = dropdown.querySelector('.nav-dropdown-panel');
+    const chevron = dropdown.querySelector('.nav-dropdown-chevron');
+    toggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = !panel.classList.contains('hidden');
+      document.querySelectorAll('.nav-dropdown-panel').forEach((p) => p.classList.add('hidden'));
+      document.querySelectorAll('.nav-dropdown-chevron').forEach((c) => c.classList.remove('rotate-180'));
+      if (!isOpen) {
+        panel.classList.remove('hidden');
+        chevron.classList.add('rotate-180');
+        toggle.setAttribute('aria-expanded', 'true');
+      } else {
+        toggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+  });
+  document.addEventListener('click', () => {
+    document.querySelectorAll('.nav-dropdown-panel').forEach((p) => p.classList.add('hidden'));
+    document.querySelectorAll('.nav-dropdown-chevron').forEach((c) => c.classList.remove('rotate-180'));
+  });
+
+  // services dropdown (mobile)
+  document.querySelectorAll('[data-mobile-dropdown]').forEach((dropdown) => {
+    const toggle = dropdown.querySelector('.mobile-dropdown-toggle');
+    const panel = dropdown.querySelector('.mobile-dropdown-panel');
+    const chevron = dropdown.querySelector('.mobile-dropdown-chevron');
+    toggle.addEventListener('click', () => {
+      const isOpen = !panel.classList.contains('hidden');
+      panel.classList.toggle('hidden');
+      chevron.classList.toggle('rotate-180', !isOpen);
+    });
+  });
+
+
+  // before/after compare slider
+  (function () {
+    const root = document.querySelector('[data-ba-slider]');
+    if (!root) return;
+
+    const beforeEl = root.querySelector('[data-ba-before]');
+    const divider = root.querySelector('[data-ba-divider]');
+    const range = root.querySelector('[data-ba-range]');
+
+    let dragging = false;
+
+    function setSplit(percent) {
+      const value = Math.max(0, Math.min(100, percent));
+      beforeEl.style.clipPath = 'inset(0 ' + (100 - value) + '% 0 0)';
+      divider.style.left = value + '%';
+      range.value = value;
+    }
+
+    function updateFromEvent(event) {
+      const rect = root.getBoundingClientRect();
+      const clientX = event.touches ? event.touches[0].clientX : event.clientX;
+      const percent = ((clientX - rect.left) / rect.width) * 100;
+      setSplit(percent);
+    }
+
+    function startDrag(event) {
+      dragging = true;
+      updateFromEvent(event);
+      event.preventDefault();
+    }
+
+    function onMove(event) {
+      if (!dragging) return;
+      updateFromEvent(event);
+    }
+
+    function stopDrag() {
+      dragging = false;
+    }
+
+    root.addEventListener('mousedown', startDrag);
+    root.addEventListener('touchstart', startDrag, { passive: false });
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('touchmove', onMove, { passive: false });
+    window.addEventListener('mouseup', stopDrag);
+    window.addEventListener('touchend', stopDrag);
+
+    range.addEventListener('input', () => setSplit(Number(range.value)));
+
+    setSplit(50);
+  })();
+
+  // faq accordion
+  document.querySelectorAll('.faq-toggle').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const item = btn.closest('.faq-item');
+      const wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach((el) => el.classList.remove('open'));
+      if (!wasOpen) item.classList.add('open');
+    });
+  });
+</script>
+
+</body>
+</html>
